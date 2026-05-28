@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreeBill — Quick Bill Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--bg:#f5f3ef;--card:#fff;--text:#2d2d2d;--muted:#7a7a7a;--primary:#d4a038;--border:#e0dcd5;--green:#2e7d56;--red:#c0392b;--radius:6px;--font:'DM Sans',sans-serif;--mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;padding:20px}
+.container{max-width:800px;margin:0 auto}
+h1{font-size:1.4rem;margin-bottom:4px}
+.subtitle{font-size:.8rem;color:var(--muted);margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.row{display:grid;gap:14px;margin-bottom:14px}.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:4px}
+label{font-size:.8rem;font-weight:600}
+.req{color:var(--red)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font);font-size:.85rem;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(212,160,56,.15)}
+textarea{resize:vertical}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.btn{padding:8px 18px;border:none;border-radius:var(--radius);font-family:var(--font);font-size:.84rem;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{opacity:.9}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg)}
+.btn-wa{background:#25D366;color:#fff}.btn-wa:hover{opacity:.9}
+.sig-wrap{border:1px solid var(--border);border-radius:var(--radius);background:#fff;padding:3px;max-width:500px}
+.sig-wrap canvas{display:block;width:100%;height:120px;cursor:crosshair;border-bottom:1px dashed var(--border)}
+.sig-actions{padding:4px;text-align:right}
+.sig-actions button{font-size:.72rem;padding:3px 10px;background:none;border:1px solid var(--border);border-radius:3px;cursor:pointer;font-family:var(--font)}
+#preview-wrap{display:none;margin-top:20px}
+#preview-box{background:#fff;width:210mm;min-height:297mm;margin:16px auto;box-shadow:0 2px 16px rgba(0,0,0,.1);position:relative;font-size:10pt;line-height:1.5;padding:15mm 18mm 25mm}
+#preview-box *{box-sizing:border-box}
+.pv-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:16px}
+.pv-title{font-size:18pt;font-weight:700;color:var(--primary);letter-spacing:.06em}
+.pv-meta{text-align:right;font-size:9pt}
+.pv-parties{display:flex;justify-content:space-between;gap:30px;margin-bottom:18px}
+.pv-party-label{font-size:7pt;text-transform:uppercase;letter-spacing:.1em;color:#999;font-weight:600;margin-bottom:3px}
+.pv-party-name{font-size:11pt;font-weight:700;margin-bottom:1px}
+.pv-party-detail{font-size:8.5pt;color:#555}
+.pv-table{width:100%;border-collapse:collapse;margin-bottom:8px}
+.pv-table th{background:var(--primary);color:#fff;padding:7px 10px;font-size:8pt;text-transform:uppercase;letter-spacing:.05em;text-align:left}
+.pv-table td{padding:8px 10px;border-bottom:1px solid #eee;font-size:9.5pt}
+.pv-table .amt{text-align:right;font-family:var(--mono);font-weight:600}
+.pv-total td{font-weight:700;font-size:11pt;border-top:2px solid var(--primary);border-bottom:none}
+.pv-words{font-style:italic;font-size:8.5pt;color:#666;margin-bottom:14px}
+.pv-extras{font-size:8pt;color:#555;margin-bottom:20px}
+.pv-sig{display:flex;justify-content:space-between;margin-top:40px}
+.pv-sig-block{text-align:center}
+.pv-sig-block img{max-height:50px;margin-bottom:3px}
+.pv-sig-line{border-top:1px solid #333;width:160px;margin:0 auto 3px}
+.pv-sig-label{font-size:7.5pt;color:#666}
+.pv-footer{position:absolute;bottom:12mm;left:18mm;right:18mm;text-align:center;font-size:7pt;color:#aaa;border-top:1px solid #e0e0e0;padding-top:6px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a2e;color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:.83rem;display:none;z-index:99}
+@media(max-width:768px){.r2,.r3{grid-template-columns:1fr}#preview-box{width:100%;min-height:auto;padding:10mm}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>FreeBill — Quick Bill Generator</h1>
+  <p class="subtitle">Standalone non-GST freelancer bill generator. No signup needed — works offline.</p>
+
+  <!-- FORM -->
+  <div class="card">
+    <div class="row r2">
+      <div class="fg"><label>Freelancer Name <span class="req">*</span></label><input id="q-name" placeholder="Full name of the freelancer"></div>
+      <div class="fg"><label>PAN</label><input id="q-pan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase"></div>
+    </div>
+    <div class="fg" style="margin-bottom:14px"><label>Freelancer Address</label><input id="q-addr" placeholder="Full address"></div>
+    <div class="row r2">
+      <div class="fg"><label>Bill To (Company Name) <span class="req">*</span></label><input id="q-company" value="" placeholder="Enter company name"></div>
+      <div class="fg"><label>Company Address</label><input id="q-company-addr" value="" placeholder="Company address"></div>
+    </div>
+    <div class="row r2">
+      <div class="fg"><label>Invoice Number <span class="req">*</span></label><input id="q-invno" placeholder="e.g. PHOTO/001/2526"></div>
+      <div class="fg"><label>Invoice Date <span class="req">*</span></label><input type="date" id="q-date"></div>
+    </div>
+    <div class="row r2">
+      <div class="fg"><label>Bill Title</label>
+        <select id="q-bill-title">
+          <option value="INVOICE">Invoice</option>
+          <option value="SERVICE BILL">Service Bill</option>
+          <option value="BILL">Bill</option>
+          <option value="BILL FOR SERVICES">Bill for Services</option>
+        </select>
+      </div>
+      <div class="fg"><label>Billing Period</label><input id="q-period" placeholder="e.g. May 2026"></div>
+    </div>
+    <div class="fg" style="margin-bottom:14px"><label>Project Name <span class="req">*</span></label><input id="q-project" placeholder="e.g. Product shoot — ABC Corp"></div>
+    <div class="fg" style="margin-bottom:14px"><label>Service Description <span class="req">*</span></label><textarea id="q-desc" rows="2" placeholder="Photography services including editing and delivery"></textarea></div>
+    <div class="row r3">
+      <div class="fg"><label>Amount (Rs.) <span class="req">*</span></label><input type="number" id="q-amt" min="1" oninput="qCalcTDS()"></div>
+      <div class="fg"><label>TDS Section</label>
+        <select id="q-tds" onchange="qCalcTDS()">
+          <option value="">No TDS</option>
+          <option value="1023">Sec 393(1) Code 1023 — 1%</option>
+          <option value="1024">Sec 393(1) Code 1024 — 2%</option>
+          <option value="1026">Sec 393(1) Code 1026 — 2%</option>
+          <option value="1027" selected>Sec 393(1) Code 1027 — 10%</option>
+        </select>
+      </div>
+      <div class="fg"><label>TDS / Net</label><input id="q-tds-display" readonly placeholder="Auto-calculated"></div>
+    </div>
+    <div class="row r2">
+      <div class="fg"><label>Bank Details</label><textarea id="q-bank" rows="2" placeholder="A/C No, IFSC, Bank, Branch"></textarea></div>
+      <div class="fg"><label>Payment Terms</label><input id="q-terms" placeholder="e.g. Net 15 days"></div>
+    </div>
+    <div class="fg" style="margin-bottom:14px"><label>Remarks</label><input id="q-remarks" placeholder="Any notes"></div>
+
+    <!-- Signature -->
+    <div class="fg" style="margin-bottom:14px">
+      <label>Freelancer Signature</label>
+      <div class="sig-wrap">
+        <canvas id="q-sig" width="500" height="120"></canvas>
+        <div class="sig-actions"><button onclick="qClearSig()">Clear</button></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="qReset()">Reset</button>
+      <button class="btn btn-primary" onclick="qPreview()">Preview & Generate</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div id="preview-wrap">
+    <div class="actions" style="margin-bottom:10px;border:none;padding:0">
+      <button class="btn btn-primary" onclick="qDownloadPDF()">Download PDF</button>
+      <button class="btn btn-wa" onclick="qWhatsApp()">WhatsApp</button>
+      <button class="btn btn-ghost" onclick="qPrint()">Print</button>
+    </div>
+    <div id="preview-box"></div>
+  </div>
+</div>
+
+<div id="q-toast" class="toast"></div>
+
+<script>
+// ─── Signature pad ───
+const qCanvas = document.getElementById('q-sig');
+const qCtx = qCanvas.getContext('2d');
+let qDrawing = false, qHasSig = false;
+const qRect = () => qCanvas.getBoundingClientRect();
+const qPos = e => ({ x: e.clientX - qRect().left, y: e.clientY - qRect().top });
+
+qCanvas.addEventListener('mousedown', e => { qDrawing = true; qHasSig = true; qCtx.beginPath(); const p = qPos(e); qCtx.moveTo(p.x, p.y); });
+qCanvas.addEventListener('mousemove', e => { if (!qDrawing) return; const p = qPos(e); qCtx.lineTo(p.x, p.y); qCtx.stroke(); });
+qCanvas.addEventListener('mouseup', () => qDrawing = false);
+qCanvas.addEventListener('mouseleave', () => qDrawing = false);
+qCanvas.addEventListener('touchstart', e => { e.preventDefault(); qDrawing = true; qHasSig = true; const t = e.touches[0]; qCtx.beginPath(); const p = qPos(t); qCtx.moveTo(p.x, p.y); }, {passive:false});
+qCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (!qDrawing) return; const t = e.touches[0]; const p = qPos(t); qCtx.lineTo(p.x, p.y); qCtx.stroke(); }, {passive:false});
+qCanvas.addEventListener('touchend', () => qDrawing = false);
+qCtx.strokeStyle = '#1a1a1a'; qCtx.lineWidth = 2; qCtx.lineCap = 'round';
+
+function qClearSig() { qCtx.clearRect(0, 0, qCanvas.width, qCanvas.height); qHasSig = false; }
+function qGetSig() { return qHasSig ? qCanvas.toDataURL('image/png') : null; }
+
+// ─── TDS calc ───
+function qCalcTDS() {
+  const amt = parseFloat(document.getElementById('q-amt').value) || 0;
+  const sec = document.getElementById('q-tds').value;
+  let rate = 0;
+  if (sec === '1023') rate = 0.01;
+  else if (sec === '1024') rate = 0.02;
+  else if (sec === '1026') rate = 0.02;
+  else if (sec === '1027') rate = 0.10;
+  const tds = Math.round(amt * rate);
+  const net = amt - tds;
+  document.getElementById('q-tds-display').value = tds ? `TDS: Rs.${tds} / Net: Rs.${net}` : '';
+}
+
+// ─── Amount to words ───
+function amtWords(num) {
+  if (!num) return 'Zero';
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function tw(n){return n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');}
+  function th(n){return n>=100?ones[Math.floor(n/100)]+' Hundred'+(n%100?' and '+tw(n%100):''):tw(n);}
+  num=Math.round(num);let w='';
+  if(num>=10000000){w+=th(Math.floor(num/10000000))+' Crore ';num%=10000000;}
+  if(num>=100000){w+=tw(Math.floor(num/100000))+' Lakh ';num%=100000;}
+  if(num>=1000){w+=tw(Math.floor(num/1000))+' Thousand ';num%=1000;}
+  if(num>0)w+=th(num);
+  return 'Rupees '+w.trim()+' Only';
+}
+function fmtINR(n){n=parseFloat(n)||0;let s=n.toFixed(2).split('.');let i=s[0],d=s[1];let l3=i.slice(-3),r=i.slice(0,-3);if(r.length>0){l3=','+l3;r=r.replace(/\B(?=(\d{2})+(?!\d))/g,',');}return'Rs. '+r+l3+'.'+d;}
+function fmtDate(ds){if(!ds)return'—';const d=new Date(ds+'T00:00:00');const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getDate().toString().padStart(2,'0')+'-'+m[d.getMonth()]+'-'+d.getFullYear();}
+function e(s){return s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):'';}
+
+// ─── Set today ───
+document.getElementById('q-date').valueAsDate = new Date();
+
+// ─── Preview ───
+function qPreview() {
+  const name = document.getElementById('q-name').value.trim();
+  const invno = document.getElementById('q-invno').value.trim();
+  const date = document.getElementById('q-date').value;
+  const project = document.getElementById('q-project').value.trim();
+  const desc = document.getElementById('q-desc').value.trim();
+  const amt = parseFloat(document.getElementById('q-amt').value) || 0;
+
+  if (!name) return qToast('Enter freelancer name');
+  if (!invno) return qToast('Enter invoice number');
+  if (!date) return qToast('Select date');
+  if (!project) return qToast('Enter project name');
+  if (!desc) return qToast('Enter description');
+  if (amt <= 0) return qToast('Enter valid amount');
+
+  const pan = document.getElementById('q-pan').value.trim().toUpperCase();
+  const addr = document.getElementById('q-addr').value.trim();
+  const period = document.getElementById('q-period').value.trim();
+  const sec = document.getElementById('q-tds').value;
+  const bank = document.getElementById('q-bank').value.trim();
+  const terms = document.getElementById('q-terms').value.trim();
+  const remarks = document.getElementById('q-remarks').value.trim();
+  const sig = qGetSig();
+  const companyName = document.getElementById('q-company').value.trim() || 'Company';
+  const companyAddr = document.getElementById('q-company-addr').value.trim();
+
+  let rate=0;
+  if(sec==='1023')rate=0.01;else if(sec==='1024')rate=0.02;else if(sec==='1026')rate=0.02;else if(sec==='1027')rate=0.10;
+  const tds=Math.round(amt*rate);
+  const net=amt-tds;
+
+  const tdsLabels={'1023':'Sec 393(1) Code 1023 @ 1%','1024':'Sec 393(1) Code 1024 @ 2%','1026':'Sec 393(1) Code 1026 @ 2%','1027':'Sec 393(1) Code 1027 @ 10%'};
+  const billTitle = document.getElementById('q-bill-title').value || 'INVOICE';
+
+  let html = `
+    <div class="pv-header">
+      <div><div class="pv-title">${e(billTitle)}</div></div>
+      <div class="pv-meta">
+        <div><strong>Invoice No:</strong> ${e(invno)}</div>
+        <div><strong>Date:</strong> ${fmtDate(date)}</div>
+        ${period?`<div><strong>Period:</strong> ${e(period)}</div>`:''}
+      </div>
+    </div>
+    <div class="pv-parties">
+      <div>
+        <div class="pv-party-label">FROM</div>
+        <div class="pv-party-name">${e(name)}</div>
+        ${addr?`<div class="pv-party-detail">${e(addr)}</div>`:''}
+        ${pan?`<div class="pv-party-detail"><strong>PAN:</strong> ${e(pan)}</div>`:''}
+      </div>
+      <div>
+        <div class="pv-party-label">BILL TO</div>
+        <div class="pv-party-name">${e(companyName)}</div>
+        <div class="pv-party-detail">${e(companyAddr)}</div>
+      </div>
+    </div>
+    ${project?`<div style="margin-bottom:12px;font-size:9pt"><strong>Project:</strong> ${e(project)}</div>`:''}
+    <table class="pv-table">
+      <thead><tr><th style="width:60%">Description</th><th style="width:40%;text-align:right">Amount (Rs.)</th></tr></thead>
+      <tbody>
+        <tr><td>${e(desc)}</td><td class="amt">${fmtINR(amt)}</td></tr>
+        ${tds?`<tr><td style="text-align:right;font-size:8pt;color:#777">TDS Deducted ${tdsLabels[sec]||''}</td><td class="amt" style="color:#c0392b">- ${fmtINR(tds)}</td></tr>
+        <tr class="pv-total"><td style="text-align:right">Net Payable</td><td class="amt">${fmtINR(net)}</td></tr>`
+        :`<tr class="pv-total"><td style="text-align:right">Total</td><td class="amt">${fmtINR(amt)}</td></tr>`}
+      </tbody>
+    </table>
+    <div class="pv-words">${amtWords(tds?net:amt)}</div>
+    <div class="pv-extras">
+      ${bank?`<div style="margin-bottom:6px"><strong>Bank Details:</strong><br>${e(bank).replace(/\n/g,'<br>')}</div>`:''}
+      ${terms?`<div style="margin-bottom:6px"><strong>Payment Terms:</strong> ${e(terms)}</div>`:''}
+      ${remarks?`<div><strong>Remarks:</strong> ${e(remarks)}</div>`:''}
+    </div>
+    <div class="pv-sig">
+      <div class="pv-sig-block">
+        ${sig?`<img src="${sig}" alt="Signature">`:'<div style="height:50px"></div>'}
+        <div class="pv-sig-line"></div>
+        <div class="pv-sig-label">Authorised Signatory<br>${e(name)}</div>
+      </div>
+      <div class="pv-sig-block">
+        <div style="height:50px"></div>
+        <div class="pv-sig-line"></div>
+        <div class="pv-sig-label">For ${e(companyName)}<br>Received &amp; Accepted</div>
+      </div>
+    </div>
+    <div class="pv-footer">Non-GST service bill — No GST applicable</div>
+  `;
+
+  document.getElementById('preview-box').innerHTML = html;
+  document.getElementById('preview-wrap').style.display = 'block';
+  document.getElementById('preview-wrap').scrollIntoView({behavior:'smooth'});
+}
+
+// ─── PDF ───
+function qDownloadPDF() {
+  const el = document.getElementById('preview-box');
+  const invno = document.getElementById('q-invno').value.trim().replace(/[^a-zA-Z0-9]/g,'_');
+  const name = document.getElementById('q-name').value.trim().replace(/[^a-zA-Z0-9]/g,'_');
+  html2pdf().set({
+    margin:0, filename:`Bill_${invno}_${name}.pdf`,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+  }).from(el).save();
+}
+
+// ─── WhatsApp ───
+function qWhatsApp() {
+  const amt = parseFloat(document.getElementById('q-amt').value)||0;
+  const sec = document.getElementById('q-tds').value;
+  let rate=0;if(sec==='1023')rate=.01;else if(sec==='1024')rate=.02;else if(sec==='1026')rate=.02;else if(sec==='1027')rate=.10;
+  const tds=Math.round(amt*rate);const net=amt-tds;
+  let msg=`Bill: ${document.getElementById('q-invno').value}\nFreelancer: ${document.getElementById('q-name').value}\nAmount: ${fmtINR(amt)}`;
+  if(tds)msg+=`\nTDS: ${fmtINR(tds)}\nNet Payable: ${fmtINR(net)}`;
+  msg+=`\nDate: ${fmtDate(document.getElementById('q-date').value)}`;
+  const p=document.getElementById('q-project').value;if(p)msg+=`\nProject: ${p}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+// ─── Print ───
+function qPrint() {
+  const content = document.getElementById('preview-box').innerHTML;
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Print</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>body{font-family:'DM Sans',sans-serif;font-size:10pt;margin:0;padding:15mm 18mm}
+    *{box-sizing:border-box}.pv-header{display:flex;justify-content:space-between;border-bottom:2px solid #d4a038;padding-bottom:12px;margin-bottom:16px}
+    .pv-title{font-size:18pt;font-weight:700;color:#d4a038;letter-spacing:.06em}.pv-meta{text-align:right;font-size:9pt}
+    .pv-parties{display:flex;justify-content:space-between;gap:30px;margin-bottom:18px}
+    .pv-party-label{font-size:7pt;text-transform:uppercase;letter-spacing:.1em;color:#999;font-weight:600;margin-bottom:3px}
+    .pv-party-name{font-size:11pt;font-weight:700}.pv-party-detail{font-size:8.5pt;color:#555}
+    .pv-table{width:100%;border-collapse:collapse;margin-bottom:8px}.pv-table th{background:#d4a038;color:#fff;padding:7px 10px;font-size:8pt;text-transform:uppercase;text-align:left}
+    .pv-table td{padding:8px 10px;border-bottom:1px solid #eee;font-size:9.5pt}.amt{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:600}
+    .pv-total td{font-weight:700;font-size:11pt;border-top:2px solid #d4a038;border-bottom:none}
+    .pv-words{font-style:italic;font-size:8.5pt;color:#666;margin-bottom:14px}
+    .pv-extras{font-size:8pt;color:#555;margin-bottom:20px}
+    .pv-sig{display:flex;justify-content:space-between;margin-top:40px}.pv-sig-block{text-align:center}
+    .pv-sig-block img{max-height:50px;margin-bottom:3px}.pv-sig-line{border-top:1px solid #333;width:160px;margin:0 auto 3px}
+    .pv-sig-label{font-size:7.5pt;color:#666}.pv-footer{text-align:center;font-size:7pt;color:#aaa;border-top:1px solid #e0e0e0;padding-top:6px;margin-top:40px}
+    @media print{body{margin:0;padding:10mm 15mm}}</style></head><body>${content}</body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),500);
+}
+
+function qReset() {
+  document.querySelectorAll('input:not([type=date]),textarea').forEach(el=>el.value='');
+  document.getElementById('q-date').valueAsDate=new Date();
+  document.getElementById('q-tds').value='1027';
+  document.getElementById('q-tds-display').value='';
+  document.getElementById('preview-wrap').style.display='none';
+  qClearSig();
+}
+
+function qToast(msg){const t=document.getElementById('q-toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+/* ═══════════════════════════════════════════════════════════
+   BILL TEMPLATE STYLES — PDF RENDER
+   These styles apply INSIDE the bill preview / PDF only.
+   Each layout has a completely different look.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── SHARED BASE ─── */
+.bill-page {
+  width: 210mm;
+  min-height: 297mm;
+  font-family: 'DM Sans', sans-serif;
+  color: #1a1a1a;
+  font-size: 10pt;
+  line-height: 1.5;
+  padding: 0;
+  position: relative;
+  background: #fff;
+}
+
+.bill-page * { box-sizing: border-box; }
+
+.bill-page table { width: 100%; border-collapse: collapse; }
+.bill-page table th, .bill-page table td { padding: 8px 12px; text-align: left; vertical-align: top; }
+
+.bill-amount-words {
+  font-style: italic;
+  font-size: 9pt;
+  color: #555;
+  margin-top: 6px;
+}
+
+.bill-signature-area {
+  margin-top: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.bill-sig-block { text-align: center; }
+.bill-sig-block img { max-height: 60px; margin-bottom: 4px; }
+.bill-sig-line { border-top: 1px solid #333; width: 180px; margin: 0 auto 4px; }
+.bill-sig-label { font-size: 8pt; color: #666; }
+
+.bill-footer-note {
+  position: absolute;
+  bottom: 15mm;
+  left: 15mm;
+  right: 15mm;
+  text-align: center;
+  font-size: 7.5pt;
+  color: #999;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT: CLASSIC — Clean corporate feel
+   ═══════════════════════════════════════════════════════════ */
+.bill-layout-classic {
+  padding: 15mm 18mm 25mm;
+}
+
+.bill-layout-classic .bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--tpl-color, #1a1a2e);
+  margin-bottom: 18px;
+}
+
+.bill-layout-classic .bill-title {
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--tpl-color, #1a1a2e);
+  letter-spacing: 0.08em;
+}
+
+.bill-layout-classic .bill-meta {
+  text-align: right;
+  font-size: 9pt;
+}
+
+.bill-layout-classic .bill-parties {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 20px;
+}
+
+.bill-layout-classic .bill-party {
+  flex: 1;
+}
+
+.bill-layout-classic .bill-party-label {
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #999;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.bill-layout-classic .bill-party-name {
+  font-size: 11pt;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.bill-layout-classic .bill-party-detail {
+  font-size: 9pt;
+  color: #555;
+  line-height: 1.4;
+}
+
+.bill-layout-classic table th {
+  background: var(--tpl-color, #1a1a2e);
+  color: #fff;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.bill-layout-classic table td {
+  border-bottom: 1px solid #eee;
+  font-size: 9.5pt;
+}
+
+.bill-layout-classic .bill-total-row td {
+  font-weight: 700;
+  font-size: 11pt;
+  border-top: 2px solid var(--tpl-color, #1a1a2e);
+  border-bottom: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT: MODERN — Bold header block
+   ═══════════════════════════════════════════════════════════ */
+.bill-layout-modern {
+  padding: 0 0 25mm;
+}
+
+.bill-layout-modern .bill-header {
+  background: var(--tpl-color, #2a5f9e);
+  color: #fff;
+  padding: 22mm 18mm 16mm;
+  margin-bottom: 18px;
+}
+
+.bill-layout-modern .bill-title {
+  font-size: 24pt;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.bill-layout-modern .bill-header-sub {
+  font-size: 9pt;
+  opacity: 0.85;
+}
+
+.bill-layout-modern .bill-meta-strip {
+  display: flex;
+  gap: 30px;
+  margin-top: 12px;
+}
+
+.bill-layout-modern .bill-meta-item {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+.bill-layout-modern .bill-meta-item strong {
+  display: block;
+  font-size: 10pt;
+  opacity: 1;
+}
+
+.bill-layout-modern .bill-body { padding: 0 18mm; }
+
+.bill-layout-modern .bill-parties {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 20px;
+}
+
+.bill-layout-modern .bill-party-label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--tpl-color, #2a5f9e);
+  font-weight: 700;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--tpl-color, #2a5f9e);
+  display: inline-block;
+}
+
+.bill-layout-modern .bill-party-name {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.bill-layout-modern .bill-party-detail {
+  font-size: 9pt;
+  color: #555;
+}
+
+.bill-layout-modern table th {
+  background: #f7f6f3;
+  color: var(--tpl-color, #2a5f9e);
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  border-bottom: 2px solid var(--tpl-color, #2a5f9e);
+}
+
+.bill-layout-modern table td {
+  border-bottom: 1px solid #f0efeb;
+  font-size: 9.5pt;
+}
+
+.bill-layout-modern .bill-total-row td {
+  font-weight: 700;
+  font-size: 12pt;
+  color: var(--tpl-color, #2a5f9e);
+  border-top: 2px solid var(--tpl-color, #2a5f9e);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT: MINIMAL — Whitespace-focused
+   ═══════════════════════════════════════════════════════════ */
+.bill-layout-minimal {
+  padding: 20mm 22mm 25mm;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.bill-layout-minimal .bill-header {
+  margin-bottom: 30px;
+}
+
+.bill-layout-minimal .bill-title {
+  font-size: 14pt;
+  font-weight: 400;
+  color: #999;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.bill-layout-minimal .bill-inv-number {
+  font-size: 22pt;
+  font-weight: 700;
+  color: var(--tpl-color, #1a1a1a);
+}
+
+.bill-layout-minimal .bill-date {
+  font-size: 9pt;
+  color: #999;
+  margin-top: 4px;
+}
+
+.bill-layout-minimal .bill-parties {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.bill-layout-minimal .bill-party-label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #bbb;
+  margin-bottom: 6px;
+}
+
+.bill-layout-minimal .bill-party-name {
+  font-size: 11pt;
+  font-weight: 600;
+}
+
+.bill-layout-minimal .bill-party-detail {
+  font-size: 9pt;
+  color: #777;
+}
+
+.bill-layout-minimal table th {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #bbb;
+  font-weight: 600;
+  border-bottom: 1px solid #eee;
+  padding: 8px 0;
+}
+
+.bill-layout-minimal table td {
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 9.5pt;
+}
+
+.bill-layout-minimal .bill-total-row td {
+  font-weight: 700;
+  font-size: 13pt;
+  border-top: 1px solid #333;
+  border-bottom: none;
+  padding-top: 12px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT: CREATIVE — Coloured sidebar accent
+   ═══════════════════════════════════════════════════════════ */
+.bill-layout-creative {
+  padding: 15mm 18mm 25mm 28mm;
+  position: relative;
+}
+
+.bill-layout-creative::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 12mm;
+  background: var(--tpl-color, #d4a038);
+}
+
+.bill-layout-creative .bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+
+.bill-layout-creative .bill-title {
+  font-size: 18pt;
+  font-weight: 700;
+  color: var(--tpl-color, #d4a038);
+}
+
+.bill-layout-creative .bill-meta {
+  text-align: right;
+  font-size: 9pt;
+  color: #777;
+}
+
+.bill-layout-creative .bill-meta strong {
+  display: block;
+  font-size: 12pt;
+  color: #333;
+}
+
+.bill-layout-creative .bill-divider {
+  height: 3px;
+  background: linear-gradient(to right, var(--tpl-color, #d4a038), transparent);
+  margin-bottom: 18px;
+}
+
+.bill-layout-creative .bill-parties {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 20px;
+}
+
+.bill-layout-creative .bill-party {
+  flex: 1;
+  padding: 12px;
+  background: #fafaf7;
+  border-radius: 6px;
+}
+
+.bill-layout-creative .bill-party-label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--tpl-color, #d4a038);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.bill-layout-creative .bill-party-name {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.bill-layout-creative .bill-party-detail {
+  font-size: 8.5pt;
+  color: #666;
+}
+
+.bill-layout-creative table th {
+  background: #fafaf7;
+  color: var(--tpl-color, #d4a038);
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.bill-layout-creative table td {
+  border-bottom: 1px solid #f0efeb;
+  font-size: 9.5pt;
+}
+
+.bill-layout-creative .bill-total-row td {
+  font-weight: 700;
+  font-size: 12pt;
+  color: var(--tpl-color, #d4a038);
+  border-top: 2px solid var(--tpl-color, #d4a038);
+}
+
+/* ─── Font overrides for templates ─── */
+.bill-font-serif { font-family: 'Playfair Display', Georgia, serif; }
+.bill-font-serif .bill-party-detail,
+.bill-font-serif table td,
+.bill-font-serif .bill-amount-words { font-family: 'DM Sans', sans-serif; }
+
+.bill-font-mono { font-family: 'IBM Plex Mono', monospace; }
+.bill-font-mono .bill-title { letter-spacing: 0.05em; }
